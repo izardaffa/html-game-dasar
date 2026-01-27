@@ -63,3 +63,8 @@ function moveleft() {
 function moveright() {
   myGamePiece.speedX += 1;
 }
+
+function stopmove() {
+  myGamePiece.speedX = 0;
+  myGamePiece.speedY = 0;
+}
