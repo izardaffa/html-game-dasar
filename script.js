@@ -32,8 +32,8 @@ let myGameArea = {
 function component(width, height, color, x, y) {
   this.width = width;
   this.height = height;
-  this.speedX = 0;
-  this.speedY = 0;
+  // this.speedX = 0;
+  // this.speedY = 0;
   this.x = x;
   this.y = y;
 
@@ -52,14 +52,14 @@ function component(width, height, color, x, y) {
 function updateGameArea() {
   myGameArea.clear();
 
-  myGamePiece.speedX = 0;
-  myGamePiece.speedY = 0;
-  if (myGameArea.keys && myGameArea.keys[37]) myGamePiece.speedX = -1;
-  if (myGameArea.keys && myGameArea.keys[39]) myGamePiece.speedX = 1;
-  if (myGameArea.keys && myGameArea.keys[38]) myGamePiece.speedY = -1;
-  if (myGameArea.keys && myGameArea.keys[40]) myGamePiece.speedY = 1;
+  // myGamePiece.speedX = 0;
+  // myGamePiece.speedY = 0;
+  if (myGameArea.keys && myGameArea.keys[37]) myGamePiece.x += -1;
+  if (myGameArea.keys && myGameArea.keys[39]) myGamePiece.x += 1;
+  if (myGameArea.keys && myGameArea.keys[38]) myGamePiece.y += -1;
+  if (myGameArea.keys && myGameArea.keys[40]) myGamePiece.y += 1;
 
-  myGamePiece.newPos();
+  // myGamePiece.newPos();
   myGamePiece.update();
 }
 
