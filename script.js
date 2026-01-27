@@ -1,8 +1,11 @@
 let myGamePiece;
+let myObstacle;
 
 function startGame() {
-  myGameArea.start();
   myGamePiece = new component(30, 30, "red", 10, 120);
+  myObstacle = new component(10, 200, "green", 300, 120);
+
+  myGameArea.start();
 }
 
 let myGameArea = {
@@ -10,7 +13,7 @@ let myGameArea = {
   start: function () {
     this.canvas.width = 480;
     this.canvas.height = 270;
-    this.canvas.style.cursor = "none";
+    // this.canvas.style.cursor = "none";
     this.context = this.canvas.getContext("2d");
 
     document.body.insertBefore(this.canvas, document.body.childNodes[0]);
@@ -28,13 +31,16 @@ let myGameArea = {
     });
 
     // Mouse Control
-    window.addEventListener("mousemove", function (e) {
-      myGameArea.x = e.pageX;
-      myGameArea.y = e.pageY;
-    });
+    // window.addEventListener("mousemove", function (e) {
+    //   myGameArea.x = e.pageX;
+    //   myGameArea.y = e.pageY;
+    // });
   },
   clear: function () {
     this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+  },
+  stop: function () {
+    clearInterval(this.interval);
   },
 };
 
@@ -56,9 +62,37 @@ function component(width, height, color, x, y) {
   //   this.x += this.speedX;
   //   this.y += this.speedY;
   // };
+
+  this.crashWith = function (otherObj) {
+    let myLeft = this.x;
+    let myRight = this.x + this.width;
+    let myTop = this.y;
+    let myBottom = this.y + this.height;
+    let otherLeft = otherObj.x;
+    let otherRight = otherObj.x + otherObj.width;
+    let otherTop = otherObj.y;
+    let otherBottom = otherObj.y + otherObj.height;
+
+    let crash = true;
+
+    if (
+      myBottom < otherTop ||
+      myTop > otherBottom ||
+      myRight < otherLeft ||
+      myLeft > otherRight
+    ) {
+      crash = false;
+    }
+
+    return crash;
+  };
 }
 
 function updateGameArea() {
+  if (myGamePiece.crashWith(myObstacle)) {
+    myGameArea.stop();
+  }
+
   myGameArea.clear();
 
   // Keyboard Control
@@ -70,12 +104,14 @@ function updateGameArea() {
   if (myGameArea.keys && myGameArea.keys[40]) myGamePiece.y += 1;
 
   // Mouse Control
-  if (myGameArea.x && myGameArea.y) {
-    myGamePiece.x = myGameArea.x;
-    myGamePiece.y = myGameArea.y;
-  }
+  // if (myGameArea.x && myGameArea.y) {
+  //   myGamePiece.x = myGameArea.x;
+  //   myGamePiece.y = myGameArea.y;
+  // }
 
   // Component Update
+  myObstacle.x -= 1;
+  myObstacle.update();
   // myGamePiece.newPos();
   myGamePiece.update();
 }
