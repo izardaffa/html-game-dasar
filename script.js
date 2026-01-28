@@ -1,9 +1,8 @@
 let myGamePiece;
-let myObstacle;
+let myObstacles = [];
 
 function startGame() {
   myGamePiece = new component(30, 30, "red", 10, 120);
-  myObstacle = new component(10, 200, "green", 300, 120);
 
   myGameArea.start();
 }
@@ -19,6 +18,7 @@ let myGameArea = {
     document.body.insertBefore(this.canvas, document.body.childNodes[0]);
 
     // Game Update
+    this.frameNo = 0;
     this.interval = setInterval(updateGameArea, 20);
 
     // Keyboard Control
@@ -89,19 +89,25 @@ function component(width, height, color, x, y) {
 }
 
 function updateGameArea() {
-  if (myGamePiece.crashWith(myObstacle)) {
-    myGameArea.stop();
+  let x, y;
+
+  for (let i = 0; i < myObstacles.length; i++) {
+    if (myGamePiece.crashWith(myObstacles[i])) {
+      myGameArea.stop();
+      return;
+    }
   }
 
   myGameArea.clear();
+  myGameArea.frameNo++;
 
   // Keyboard Control
   // myGamePiece.speedX = 0;
   // myGamePiece.speedY = 0;
-  if (myGameArea.keys && myGameArea.keys[37]) myGamePiece.x += -1;
-  if (myGameArea.keys && myGameArea.keys[39]) myGamePiece.x += 1;
-  if (myGameArea.keys && myGameArea.keys[38]) myGamePiece.y += -1;
-  if (myGameArea.keys && myGameArea.keys[40]) myGamePiece.y += 1;
+  if (myGameArea.keys && myGameArea.keys[37]) myGamePiece.x--;
+  if (myGameArea.keys && myGameArea.keys[39]) myGamePiece.x++;
+  if (myGameArea.keys && myGameArea.keys[38]) myGamePiece.y--;
+  if (myGameArea.keys && myGameArea.keys[40]) myGamePiece.y++;
 
   // Mouse Control
   // if (myGameArea.x && myGameArea.y) {
@@ -110,10 +116,35 @@ function updateGameArea() {
   // }
 
   // Component Update
-  myObstacle.x -= 1;
-  myObstacle.update();
+  if (myGameArea.frameNo == 1 || everyInterval(150)) {
+    x = myGameArea.canvas.width;
+    minHeight = 20;
+    maxHeight = 200;
+    height = Math.floor(
+      Math.random() * (maxHeight - minHeight + 1) + minHeight,
+    );
+    minGap = 50;
+    maxGap = 200;
+    gap = Math.floor(Math.random() * (maxGap - minGap + 1) + minGap);
+    myObstacles.push(new component(10, height, "green", x, 0));
+    myObstacles.push(
+      new component(10, x - height - gap, "green", x, height + gap),
+    );
+  }
+  for (let i = 0; i < myObstacles.length; i++) {
+    myObstacles[i].x--;
+    myObstacles[i].update();
+  }
+
   // myGamePiece.newPos();
+  // myGamePiece.x++;
   myGamePiece.update();
+}
+
+function everyInterval(n) {
+  if ((myGameArea.frameNo / n) % 1 == 0) return true;
+
+  return false;
 }
 
 // function moveup() {
