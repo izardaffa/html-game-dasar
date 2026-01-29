@@ -1,10 +1,12 @@
 let myGamePiece;
 let myObstacles = [];
 let myScore;
+let myBackground;
 
 function startGame() {
   myGamePiece = new component(30, 30, "man-walking.png", 10, 120, "image");
   myScore = new component("30px", "Consolas", "black", 280, 40, "text");
+  myBackground = new component(480, 270, "background.png", 0, 0, "background");
 
   myGameArea.start();
 }
@@ -48,7 +50,7 @@ let myGameArea = {
 
 function component(width, height, color, x, y, type) {
   this.type = type;
-  if (this.type == "image") {
+  if (this.type == "image" || this.type == "background") {
     this.image = new Image();
     this.image.src = "assets/img/" + color;
   }
@@ -66,8 +68,17 @@ function component(width, height, color, x, y, type) {
       ctx.font = this.width + " " + this.height;
       ctx.fillStyle = color;
       ctx.fillText(this.text, this.x, this.y);
-    } else if (this.type == "image") {
+    } else if (this.type == "image" || this.type == "background") {
       ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+      if (this.type == "background") {
+        ctx.drawImage(
+          this.image,
+          this.x + this.width,
+          this.y,
+          this.width,
+          this.height,
+        );
+      }
     } else {
       ctx.fillStyle = color;
       ctx.fillRect(this.x, this.y, this.width, this.height);
@@ -137,7 +148,6 @@ function updateGameArea() {
   //   myGamePiece.y = myGameArea.y;
   // }
 
-  // Component Update
   if (myGameArea.frameNo == 1 || everyInterval(150)) {
     x = myGameArea.canvas.width;
     minHeight = 20;
@@ -153,6 +163,14 @@ function updateGameArea() {
       new component(10, x - height - gap, "green", x, height + gap),
     );
   }
+
+  // Component Update
+  myBackground.x--;
+  if (myBackground.x == -myBackground.width) {
+    myBackground.x = 0;
+  }
+  myBackground.update();
+
   for (let i = 0; i < myObstacles.length; i++) {
     myObstacles[i].x--;
     myObstacles[i].update();

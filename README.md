@@ -602,6 +602,8 @@ function component(width, height, color, x, y, type) {
 }
 ```
 
+> Download assets gambarnya di [sini](assets/img/)
+
 Buka di web browser maka tampilannya akan menjadi seperti berikut:
 
 ![Game Area with Image Component](assets/screenshoots/game-area-with-image-component.png)
@@ -634,3 +636,115 @@ function updateGameArea() {
 Buka di web browser maka jika kita menekan "Arrow Left Key" pada keyboard gambarnya akan menjadi seperti berikut:
 
 ![Game Area with Changed Image Component](assets/screenshoots/game-area-with-changed-image-component.png)
+
+Terakhir kita akan mencoba membuat gambar latar belakang.
+
+Untuk melakukannya tambahkan beberapa kode berikut:
+
+```js
+let myGamePiece;
+let myObstacles = [];
+let myScore;
+// Tambahkan ini
+let myBackground;
+
+function startGame() {
+  myGamePiece = new component(30, 30, "man-walking.png", 10, 120, "image");
+  myScore = new component("30px", "Consolas", "black", 280, 40, "text");
+  // Tambahkan ini
+  myBackground = new component(480, 270, "background.png", 0, 0, "image");
+
+  myGameArea.start();
+}
+
+function updateGameArea() {
+  ...
+
+  // Tambahkan ini
+  myBackground.update();
+
+  for (let i = 0; i < myObstacles.length; i++) {
+    myObstacles[i].x--;
+    myObstacles[i].update();
+  }
+
+  ...
+}
+```
+
+> Download assets gambarnya di [sini](assets/img/)
+
+Buka di web browser maka tampilannya akan menjadi seperti berikut:
+
+![Game Area with Background](assets/screenshoots/game-area-with-background.png)
+
+Kita juga bisa membuat latar belakangnya bergerak.
+
+Untuk melakukannya tambahkan beberapa kode berikut:
+
+```js
+function startGame() {
+  myGamePiece = new component(30, 30, "man-walking.png", 10, 120, "image");
+  myScore = new component("30px", "Consolas", "black", 280, 40, "text");
+  // Ubah menjadi seperti ini
+  myBackground = new component(480, 270, "background.png", 0, 0, "background");
+
+  myGameArea.start();
+}
+
+function component(width, height, color, x, y, type) {
+  this.type = type;
+  // Ubah menjadi seperti ini
+  if (this.type == "image" || this.type == "background") {
+    this.image = new Image();
+    this.image.src = "assets/img/" + color;
+  }
+  this.width = width;
+  this.height = height;
+  this.x = x;
+  this.y = y;
+
+  this.update = function () {
+    ctx = myGameArea.context;
+
+    if (this.type == "text") {
+      ctx.font = this.width + " " + this.height;
+      ctx.fillStyle = color;
+      ctx.fillText(this.text, this.x, this.y);
+    // Ubah menjadi seperti ini
+    } else if (this.type == "image" || this.type == "background") {
+      ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+      if (this.type == "background") {
+        ctx.drawImage(this.image, this.x + this.width, this.y, this.width, this.height);
+      }
+    } else {
+      ctx.fillStyle = color;
+      ctx.fillRect(this.x, this.y, this.width, this.height);
+    }
+  };
+
+  ...
+}
+
+function updateGameArea() {
+  ...
+
+  // Tambahkan ini
+  myBackground.x--;
+  if (myBackground.x == -myBackground.width) {
+    myBackground.x = 0;
+  }
+  myBackground.update();
+
+  for (let i = 0; i < myObstacles.length; i++) {
+    myObstacles[i].x--;
+    myObstacles[i].update();
+  }
+
+  ...
+}
+```
+
+Untuk mempelajari lebih lanjut dapat mengunjungi halaman [HTML Game W3Schools](https://www.w3schools.com/graphics/game_intro.asp).
+
+> Referensi: [W3Schools](https://www.w3schools.com/graphics/game_intro.asp)
