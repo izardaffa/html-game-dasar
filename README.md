@@ -551,4 +551,86 @@ function updateGameArea() {
 }
 ```
 
+Buka di web browser dan tampilannya akan menjadi seperti berikut:
+
+![Game Area with Text Component](assets/screenshoots/game-area-with-text-component.png)
+
 Selain untuk menampilkan score, kamu juga bisa menggunakan metode ini untuk menampilkan nama player, tingkat kesulitan, status karakter, dan lain sebagainya.
+
+## Menggunakan Gambar untuk Component
+
+Selanjutnya kita akan coba membuat component menggunakan gambar.
+
+Buka file `script.js` lalu tambahkan beberapa kode berikut:
+
+```js
+function startGame() {
+  // Ubah menjadi seperti ini
+  myGamePiece = new component(30, 30, "man-walking.png", 10, 120, "image");
+  myScore = new component("30px", "Consolas", "black", 280, 40, "text");
+
+  myGameArea.start();
+}
+
+function component(width, height, color, x, y, type) {
+  this.type = type;
+  // Tambahkan ini
+  if (type == "image") {
+    this.image = new Image();
+    this.image.src = "assets/img/" + color;
+  }
+  this.width = width;
+  this.height = height;
+  this.x = x;
+  this.y = y;
+
+  this.update = function () {
+    ctx = myGameArea.context;
+
+    if (this.type == "text") {
+      ctx.font = this.width + " " + this.height;
+      ctx.fillStyle = color;
+      ctx.fillText(this.text, this.x, this.y);
+      // Tambahkan ini
+    } else if (this.type == "image") {
+      ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+    } else {
+      ctx.fillStyle = color;
+      ctx.fillRect(this.x, this.y, this.width, this.height);
+    }
+  };
+}
+```
+
+Buka di web browser maka tampilannya akan menjadi seperti berikut:
+
+![Game Area with Image Component](assets/screenshoots/game-area-with-image-component.png)
+
+Kita juga bisa merubah gambarnya, misal gambar akan berubah ketika `myGamePiece` bergerak.
+
+Untuk melakukannya tambahkan beberapa kode berikut:
+
+```js
+function updateGameArea() {
+  ...
+
+  // Keyboard Control
+  if (myGameArea.keys && myGameArea.keys[37]) myGamePiece.x--;
+  if (myGameArea.keys && myGameArea.keys[39]) myGamePiece.x++;
+  if (myGameArea.keys && myGameArea.keys[38]) myGamePiece.y--;
+  if (myGameArea.keys && myGameArea.keys[40]) myGamePiece.y++;
+
+  // Tambahkan ini
+  if (myGameArea.keys && myGameArea.keys[37]) {
+    myGamePiece.image.src = "assets/img/man-standing.png";
+  } else {
+    myGamePiece.image.src = "assets/img/man-walking.png";
+  }
+
+  ...
+}
+```
+
+Buka di web browser maka jika kita menekan "Arrow Left Key" pada keyboard gambarnya akan menjadi seperti berikut:
+
+![Game Area with Changed Image Component](assets/screenshoots/game-area-with-changed-image-component.png)

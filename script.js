@@ -3,7 +3,7 @@ let myObstacles = [];
 let myScore;
 
 function startGame() {
-  myGamePiece = new component(30, 30, "red", 10, 120);
+  myGamePiece = new component(30, 30, "man-walking.png", 10, 120, "image");
   myScore = new component("30px", "Consolas", "black", 280, 40, "text");
 
   myGameArea.start();
@@ -48,6 +48,10 @@ let myGameArea = {
 
 function component(width, height, color, x, y, type) {
   this.type = type;
+  if (this.type == "image") {
+    this.image = new Image();
+    this.image.src = "assets/img/" + color;
+  }
   this.width = width;
   this.height = height;
   // this.speedX = 0;
@@ -62,6 +66,8 @@ function component(width, height, color, x, y, type) {
       ctx.font = this.width + " " + this.height;
       ctx.fillStyle = color;
       ctx.fillText(this.text, this.x, this.y);
+    } else if (this.type == "image") {
+      ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
     } else {
       ctx.fillStyle = color;
       ctx.fillRect(this.x, this.y, this.width, this.height);
@@ -118,6 +124,12 @@ function updateGameArea() {
   if (myGameArea.keys && myGameArea.keys[39]) myGamePiece.x++;
   if (myGameArea.keys && myGameArea.keys[38]) myGamePiece.y--;
   if (myGameArea.keys && myGameArea.keys[40]) myGamePiece.y++;
+
+  if (myGameArea.keys && myGameArea.keys[37]) {
+    myGamePiece.image.src = "assets/img/man-standing.png";
+  } else {
+    myGamePiece.image.src = "assets/img/man-walking.png";
+  }
 
   // Mouse Control
   // if (myGameArea.x && myGameArea.y) {
