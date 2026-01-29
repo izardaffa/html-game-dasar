@@ -160,7 +160,7 @@ Method `clear()` pada `myGameArea` diperlukan untuk menghapus canvas yang lama, 
 
 ![Game Area with Component Traces](assets/screenshoots/game-area-with-component-traces.png)
 
-Anda juga dapat menambahkan component dengan mengulang langkah ini.
+kamu juga dapat menambahkan component dengan mengulang langkah ini.
 
 ## Game Control
 
@@ -215,7 +215,7 @@ function updateGameArea() {
 
 Buka di web browser dan coba gerakkan component menggunakan **arrow key** pada keyboard.
 
-Jika ingin menggunakan tombol yang lain, Anda dapat mengubah **key code** yang ada di `updateGameArea()`.
+Jika ingin menggunakan tombol yang lain, kamu dapat mengubah **key code** yang ada di `updateGameArea()`.
 
 ### Mouse Control
 
@@ -494,4 +494,61 @@ function updateGameArea() {
 }
 ```
 
-Sekarang jika component menabrak obstacle maka `myGameArea.stop()` akan menghentikan interval yang mana akan menghentika permainan, dari sini Anda dapat menambahkan kode untuk menampilkan overlay 'Game Over' misalnya dan lain sebagainya.
+Sekarang jika component menabrak obstacle maka `myGameArea.stop()` akan menghentikan interval yang mana juga akan menghentika permainan, dari sini kamu dapat menambahkan tampilan "Game Over" dengan tombol "Exit" dan "Try Again" misalnya dan lain sebagainya.
+
+## Membuat Text Component
+
+Selanjutnya kita akan membuat komponen berupa text untuk menghitung score.
+
+Buka file `script.js` lalu tambahkan beberapa kode berikut:
+
+```js
+let myGamePiece;
+let myObstacles = [];
+// Tambahkan ini
+let myScore
+
+function startGame() {
+  myGamePiece = new component(30, 30, "red", 10, 120);
+  // Tambahkan ini
+  myScore = new component("30px", "Consolas", "black", 280, 40, "text");
+
+  myGameArea.start();
+}
+
+// Ubah menjadi seperti ini
+function component(width, height, color, x, y, type) {
+  // Tambah ini
+  this.type = type;
+  this.width = width;
+  this.height = height;
+  this.x = x;
+  this.y = y;
+
+  // Ubah menjadi seperti ini
+  this.update = function () {
+    ctx = myGameArea.context;
+
+    if (this.type == "text") {
+      ctx.font = this.width + " " + this.height;
+      ctx.fillStyle = color;
+      ctx.fillText(this.text, this.x, this.y);
+    } else {
+      ctx.fillStyle = color;
+      ctx.fillRect(this.x, this.y, this.width, this.height);
+    }
+  };
+
+  ...
+}
+
+function updateGameArea() {
+  ...
+
+  // Tambahkan ini
+  myScore.text = "SCORE: " + myGameArea.frameNo;
+  myScore.update();
+}
+```
+
+Selain untuk menampilkan score, kamu juga bisa menggunakan metode ini untuk menampilkan nama player, tingkat kesulitan, status karakter, dan lain sebagainya.
